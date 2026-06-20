@@ -6,13 +6,13 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #f5f5f5;
+  background: #F8FAFC;
   color: #1a1a1a;
   line-height: 1.6;
 }
 
 nav {
-  background: #1a1a1a;
+  background: #1E293B;
   color: white;
   padding: 1rem 2rem;
   display: flex;
@@ -50,7 +50,7 @@ nav .user-info span {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #555;
+  background: #06B6D4;
   color: #fff;
   display: flex;
   align-items: center;
@@ -61,7 +61,7 @@ nav .user-info span {
 }
 
 .profile-icon:hover {
-  background: #777;
+  background: #0891B2;
 }
 
 .profile-dropdown {
@@ -70,7 +70,7 @@ nav .user-info span {
   right: 0;
   top: calc(100% + 8px);
   background: #fff;
-  border: 1px solid #e0e0e0;
+  border: 1px solid #CBD5E1;
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0,0,0,0.12);
   min-width: 200px;
@@ -92,7 +92,7 @@ nav .user-info span {
 
 .dropdown-name {
   font-weight: 700;
-  color: #333;
+  color: #1E293B;
 }
 
 .dropdown-domain {
@@ -104,11 +104,11 @@ nav .user-info span {
 }
 
 .dropdown-domain:hover {
-  background: #f5f5f5;
+  background: #E0E7FF;
 }
 
 .dropdown-domain .domain-label {
-  color: #888;
+  color: #64748B;
   font-size: 0.8rem;
 }
 
@@ -122,18 +122,18 @@ nav .user-info span {
 }
 
 .dropdown-logout {
-  color: #e74c3c;
+  color: #DC2626;
   font-weight: 600;
   transition: background 0.1s;
 }
 
 .dropdown-logout:hover {
-  background: #fff5f5;
+  background: #FEF3C7;
 }
 
 .dropdown-divider {
   height: 1px;
-  background: #eee;
+  background: #E2E8F0;
   margin: 0;
 }
 
@@ -162,7 +162,7 @@ nav .user-info span {
   background: white;
   border-radius: 8px;
   padding: 2rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
 }
 
 .landing {
@@ -176,7 +176,7 @@ nav .user-info span {
 }
 
 .landing p {
-  color: #666;
+  color: #64748B;
   margin-bottom: 2rem;
 }
 
@@ -188,7 +188,7 @@ nav .user-info span {
 
 .btn {
   display: inline-block;
-  background: #1a1a1a;
+  background: #1E293B;
   color: white;
   border: none;
   padding: 0.7rem 1.5rem;
@@ -201,8 +201,8 @@ nav .user-info span {
 
 .btn-outline {
   background: transparent;
-  color: #1a1a1a;
-  border: 2px solid #1a1a1a;
+  color: #1E293B;
+  border: 2px solid #1E293B;
 }
 
 .btn:hover {
@@ -217,7 +217,7 @@ h1 {
 h2 {
   font-size: 1.15rem;
   margin-bottom: 1rem;
-  color: #333;
+  color: #1E293B;
 }
 
 label {
@@ -225,17 +225,24 @@ label {
   margin-bottom: 0.5rem;
   font-weight: 600;
   font-size: 0.9rem;
-  color: #444;
+  color: #475569;
 }
 
 input, select, textarea {
   width: 100%;
   padding: 0.7rem;
-  border: 1px solid #ddd;
+  border: 1px solid #CBD5E1;
   border-radius: 6px;
   font-size: 0.95rem;
   font-family: inherit;
   margin-bottom: 1rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #1E293B;
+  box-shadow: 0 0 0 3px rgba(30,41,59,0.1);
 }
 
 #concept-grid {
@@ -246,14 +253,14 @@ input, select, textarea {
 }
 
 .concept-card {
-  background: #f8f8f8;
-  border: 2px solid #e0e0e0;
+  background: #F1F5F9;
+  border: 2px solid #CBD5E1;
   border-radius: 8px;
   padding: 0.8rem 0.5rem;
   text-align: center;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #444;
+  color: #475569;
   cursor: pointer;
   transition: all 0.15s ease;
   overflow-wrap: break-word;
@@ -261,13 +268,13 @@ input, select, textarea {
 }
 
 .concept-card:hover {
-  border-color: #aaa;
-  background: #f0f0f0;
+  border-color: #1E293B;
+  background: #E0E7FF;
 }
 
 .concept-card.selected {
-  border-color: #1a1a1a;
-  background: #1a1a1a;
+  border-color: #1E293B;
+  background: #1E293B;
   color: #fff;
 }
 
@@ -283,7 +290,7 @@ input, select, textarea {
   right: 1rem;
   top: 50%;
   transform: translateY(-50%);
-  color: #888;
+  color: #64748B;
   pointer-events: none;
 }
 
@@ -303,12 +310,13 @@ input, select, textarea {
 }
 
 .select-wrapper select:hover {
-  border-color: #aaa;
+  border-color: #1E293B;
 }
 
 .select-wrapper select:focus {
   outline: none;
-  border-color: #1a1a1a;
+  border-color: #1E293B;
+  box-shadow: 0 0 0 3px rgba(30,41,59,0.1);
 }
 
 .select-wrapper select option {
@@ -330,9 +338,9 @@ button.pw-toggle {
   right: 0.5rem;
   top: 50%;
   transform: translateY(-50%);
-  background: #eee;
-  border: 1px solid #ccc;
-  color: #333;
+  background: #E2E8F0;
+  border: 1px solid #CBD5E1;
+  color: #1E293B;
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -343,8 +351,8 @@ button.pw-toggle {
 }
 
 button.pw-toggle:hover {
-  background: #ddd;
-  color: #111;
+  background: #CBD5E1;
+  color: #1e1b4b;
 }
 
 button:disabled {
@@ -358,7 +366,7 @@ textarea {
 }
 
 button {
-  background: #1a1a1a;
+  background: #1E293B;
   color: white;
   border: none;
   padding: 0.7rem 1.5rem;
@@ -376,7 +384,7 @@ button:hover {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.4);
+  background: rgba(30,41,59,0.3);
   align-items: center;
   justify-content: center;
 }
@@ -404,24 +412,24 @@ button:hover {
 }
 
 .question-box {
-  background: #f0f4ff;
-  border-left: 4px solid #1a1a1a;
+  background: #EEF2FF;
+  border-left: 4px solid #1E293B;
   padding: 1rem;
   margin-bottom: 1.5rem;
   border-radius: 4px;
 }
 
 .gap-box {
-  background: #fff8f0;
-  border-left: 4px solid #e67e22;
+  background: #FFFBEB;
+  border-left: 4px solid #F59E0B;
   padding: 1rem;
   margin-bottom: 1.5rem;
   border-radius: 4px;
 }
 
 .followup-box {
-  background: #f0fff4;
-  border-left: 4px solid #27ae60;
+  background: #F0FDF4;
+  border-left: 4px solid #22C55E;
   padding: 1rem;
   margin-bottom: 1.5rem;
   border-radius: 4px;
@@ -430,7 +438,7 @@ button:hover {
 .summary-item {
   margin-bottom: 1.5rem;
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #E2E8F0;
 }
 
 .summary-item:last-child {
@@ -442,22 +450,22 @@ button:hover {
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #888;
+  color: #64748B;
   margin-bottom: 0.3rem;
 }
 
 .status-pending {
-  color: #e67e22;
+  color: #F59E0B;
   font-weight: 600;
 }
 
 .status-closed {
-  color: #27ae60;
+  color: #22C55E;
   font-weight: 600;
 }
 
 .status-open {
-  color: #e74c3c;
+  color: #DC2626;
   font-weight: 600;
 }
 
@@ -466,19 +474,19 @@ button:hover {
 }
 
 .status-badge.status-pending {
-  color: #e67e22;
+  color: #F59E0B;
 }
 
 .status-badge.status-closed {
-  color: #27ae60;
+  color: #22C55E;
 }
 
 .status-badge.status-open {
-  color: #e74c3c;
+  color: #DC2626;
 }
 
 .error {
-  color: #e74c3c;
+  color: #DC2626;
   margin-bottom: 1rem;
   font-size: 0.9rem;
 }

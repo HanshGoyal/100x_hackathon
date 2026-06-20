@@ -2,7 +2,7 @@
 {% block content %}
 <div class="card">
   <h1>Welcome, {{ name }}</h1>
-  <p style="margin-bottom:1.5rem;color:#666;">Select a concept, generate a question, then explain it from scratch.</p>
+  <p style="margin-bottom:1.5rem;color:#64748B;">Select a concept, generate a question, then explain it from scratch.</p>
 
   <div id="concept-picker">
     <label>Choose a concept</label>
@@ -41,10 +41,10 @@
   <div id="history-list">
   {% for s in history %}
   <div class="history-row" data-session-id="{{ s.id }}">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem 0;border-bottom:1px solid #eee;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem 0;border-bottom:1px solid #E2E8F0;">
       <div>
         <strong>{{ s.concept_label }}</strong>
-        <p style="font-size:0.85rem;color:#666;margin-top:0.2rem;">
+        <p style="font-size:0.85rem;color:#64748B;margin-top:0.2rem;">
           {% if s.gap_sentence and s.gap_sentence != "NONE" %}
           Gap identified
           {% else %}
