@@ -30,6 +30,126 @@ nav .user-info {
   align-items: center;
   gap: 1rem;
   font-size: 0.9rem;
+  min-width: 0;
+}
+
+nav .user-info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200px;
+}
+
+.profile-trigger {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+
+.profile-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #555;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: background 0.15s;
+}
+
+.profile-icon:hover {
+  background: #777;
+}
+
+.profile-dropdown {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  min-width: 200px;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.profile-dropdown.active {
+  display: block;
+}
+
+.dropdown-item {
+  padding: 0.7rem 1rem;
+  font-size: 0.85rem;
+  color: #1a1a1a;
+  display: block;
+  text-decoration: none;
+}
+
+.dropdown-name {
+  font-weight: 700;
+  color: #333;
+}
+
+.dropdown-domain {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.dropdown-domain:hover {
+  background: #f5f5f5;
+}
+
+.dropdown-domain .domain-label {
+  color: #888;
+  font-size: 0.8rem;
+}
+
+.dropdown-domain .domain-value {
+  font-weight: 600;
+  font-size: 0.85rem;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdown-logout {
+  color: #e74c3c;
+  font-weight: 600;
+  transition: background 0.1s;
+}
+
+.dropdown-logout:hover {
+  background: #fff5f5;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: #eee;
+  margin: 0;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  vertical-align: middle;
+  margin-left: 0.4rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 .container {
@@ -136,6 +256,8 @@ input, select, textarea {
   color: #444;
   cursor: pointer;
   transition: all 0.15s ease;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .concept-card:hover {
@@ -147,6 +269,82 @@ input, select, textarea {
   border-color: #1a1a1a;
   background: #1a1a1a;
   color: #fff;
+}
+
+.select-wrapper {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.select-wrapper::after {
+  content: "\25BC";
+  font-size: 0.7rem;
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #888;
+  pointer-events: none;
+}
+
+.select-wrapper select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background: #fff;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.select-wrapper select:hover {
+  border-color: #aaa;
+}
+
+.select-wrapper select:focus {
+  outline: none;
+  border-color: #1a1a1a;
+}
+
+.select-wrapper select option {
+  padding: 0.5rem;
+}
+
+.password-wrapper {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.password-wrapper input {
+  padding-right: 4rem;
+  margin-bottom: 0;
+}
+
+button.pw-toggle {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #eee;
+  border: 1px solid #ccc;
+  color: #333;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  font-family: inherit;
+  line-height: 1.4;
+}
+
+button.pw-toggle:hover {
+  background: #ddd;
+  color: #111;
 }
 
 button:disabled {
@@ -283,4 +481,146 @@ button:hover {
   color: #e74c3c;
   margin-bottom: 1rem;
   font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  nav {
+    padding: 0.8rem 1rem;
+  }
+
+  nav .brand {
+    font-size: 1rem;
+  }
+
+  nav .user-info {
+    font-size: 0.8rem;
+    gap: 0.5rem;
+  }
+
+  nav .user-info span {
+    max-width: 120px;
+  }
+
+  .container {
+    margin: 1rem auto;
+    padding: 0 0.8rem;
+  }
+
+  .card {
+    padding: 1.2rem;
+  }
+
+  .landing {
+    padding: 2rem 0;
+  }
+
+  .landing h1 {
+    font-size: 1.5rem;
+  }
+
+  .landing p {
+    font-size: 0.9rem;
+  }
+
+  .btn-row {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .btn {
+    width: 100%;
+    max-width: 280px;
+    text-align: center;
+  }
+
+  .btn-sm {
+    width: auto;
+    max-width: none;
+  }
+
+  h1 {
+    font-size: 1.25rem;
+  }
+
+  #concept-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .concept-card {
+    font-size: 0.8rem;
+    padding: 0.7rem 0.4rem;
+  }
+
+  .modal {
+    max-width: 90vw;
+    padding: 1.5rem;
+    margin: 1rem;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  button.pw-toggle {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+  }
+
+  .history-row > div {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.5rem;
+  }
+
+  .history-row > div > div:last-child {
+    width: 100%;
+    justify-content: flex-start !important;
+  }
+
+  .summary-item {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  #concept-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.4rem;
+  }
+
+  .concept-card {
+    font-size: 0.75rem;
+    padding: 0.6rem 0.3rem;
+  }
+
+  textarea {
+    min-height: 120px;
+    font-size: 0.9rem;
+  }
+
+  input, select, .select-wrapper select {
+    font-size: 0.9rem;
+    padding: 0.65rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .question-box, .gap-box, .followup-box {
+    padding: 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .status-badge {
+    font-size: 0.75rem !important;
+  }
+
+  .judgment-row {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .judgment-row .btn {
+    width: 100%;
+    max-width: none;
+  }
 }

@@ -588,6 +588,25 @@ def result(session_id):
                            gap_closed=s["gap_closed"])
 
 
+@app.route("/update-domain", methods=["POST"])
+def update_domain():
+    redirect_resp = require_auth()
+    if redirect_resp:
+        return redirect_resp
+
+    domain = request.form.get("domain", "").strip()
+    if domain == "Other":
+        domain = request.form.get("domain_other", "").strip()
+
+    if not domain:
+        return redirect(request.referrer or url_for("dashboard"))
+
+    user_id = session.get("user_id")
+    supabase.table("users").update({"domain": domain}).eq("id", user_id).execute()
+    session["domain"] = domain
+    return redirect(request.referrer or url_for("dashboard"))
+
+
 @app.route("/logout")
 def logout():
     session.clear()

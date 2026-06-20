@@ -13,7 +13,10 @@
       </div>
       {% endfor %}
     </div>
-    <button type="button" id="generate-btn" class="btn" disabled>Generate Question</button>
+    <button type="button" id="generate-btn" class="btn" disabled>
+      <span id="generate-btn-text">Generate Question</span>
+      <span id="generate-spinner" class="spinner" style="display:none;"></span>
+    </button>
   </div>
 
   <div id="question-section" style="display:none; margin-top: 1.5rem;">
@@ -33,7 +36,7 @@
 <div class="card" style="margin-top:1.5rem;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
     <h2 style="margin:0;">Past Sessions</h2>
-    <button id="refresh-btn" class="btn" style="padding:0.3rem 0.8rem;font-size:0.8rem;">Refresh</button>
+     <button id="refresh-btn" class="btn btn-sm" style="padding:0.3rem 0.8rem;font-size:0.8rem;">Refresh</button>
   </div>
   <div id="history-list">
   {% for s in history %}
@@ -60,7 +63,7 @@
           Open
           {% endif %}
         </span>
-        <a href="{{ url_for('result', session_id=s.id) }}" class="btn" style="padding:0.3rem 0.8rem;font-size:0.8rem;">View</a>
+        <a href="{{ url_for('result', session_id=s.id) }}" class="btn btn-sm" style="padding:0.3rem 0.8rem;font-size:0.8rem;">View</a>
       </div>
     </div>
   </div>
@@ -88,6 +91,12 @@ generateBtn.addEventListener("click", function() {
   const concept = concepts.find(c => c.id === hiddenConceptId.value);
   if (!concept) return;
 
+  const btnText = document.getElementById("generate-btn-text");
+  const spinner = document.getElementById("generate-spinner");
+  generateBtn.disabled = true;
+  btnText.textContent = "Generating...";
+  spinner.style.display = "inline-block";
+
   fetch("{{ url_for('generate_question') }}", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
@@ -98,6 +107,14 @@ generateBtn.addEventListener("click", function() {
     questionBox.textContent = data.question;
     hiddenQuestion.value = data.question;
     questionSection.style.display = "block";
+    btnText.textContent = "Generate Question";
+    spinner.style.display = "none";
+    generateBtn.disabled = false;
+  })
+  .catch(() => {
+    btnText.textContent = "Generate Question";
+    spinner.style.display = "none";
+    generateBtn.disabled = false;
   });
 });
 

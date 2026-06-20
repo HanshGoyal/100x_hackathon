@@ -56,7 +56,7 @@
 
   <form method="POST" action="{{ url_for('admin_review', session_id=session_id) }}">
     <p style="margin-bottom:1rem;font-weight:600;">Your judgment:</p>
-    <div style="display:flex;gap:1rem;">
+    <div class="judgment-row" style="display:flex;gap:1rem;">
       <button type="submit" name="gap_closed" value="true" class="btn" style="background:#27ae60;">Gap Closed</button>
       <button type="submit" name="gap_closed" value="false" class="btn" style="background:#e74c3c;">Gap Not Closed</button>
     </div>
