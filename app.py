@@ -116,9 +116,6 @@ API:
 Database:
 "A product stores everything in files. It works early on, but as users grow, searching and consistency become painful. Why?"
 
-Frontend:
-"A product technically works through raw commands and outputs, but users keep abandoning it. Why?"
-
 Authentication:
 "A system allows anyone to request sensitive actions, and it works until trust becomes a problem. Why?"
 
