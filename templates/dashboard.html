@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Welcome, {{ name }}</h1>
+  <p style="margin-bottom:1.5rem;color:#666;">Select a concept, generate a question, then explain it from scratch.</p>
+
+  <div id="concept-picker">
+    <label>Choose a concept</label>
+    <div id="concept-grid">
+      {% for c in concepts %}
+      <div class="concept-card" data-concept-id="{{ c.id }}" onclick="selectConcept(this)">
+        {{ c.label }}
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" id="generate-btn" class="btn" disabled>Generate Question</button>
+  </div>
+
+  <div id="question-section" style="display:none; margin-top: 1.5rem;">
+    <div class="question-box" id="opening-question"></div>
+
+    <form method="POST" action="{{ url_for('submit_first') }}">
+      <input type="hidden" name="concept_id" id="selected-concept-id" value="">
+      <input type="hidden" name="generated_opening_question" id="hidden-question">
+      <label for="first_explanation">Explain deeply. Build the why. Do not define. Derive.</label>
+      <textarea id="first_explanation" name="first_explanation" required></textarea>
+      <button type="submit">Submit Explanation</button>
+    </form>
+  </div>
+</div>
+
+{% if history %}
+<div class="card" style="margin-top:1.5rem;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+    <h2 style="margin:0;">Past Sessions</h2>
+    <button id="refresh-btn" class="btn" style="padding:0.3rem 0.8rem;font-size:0.8rem;">Refresh</button>
+  </div>
+  <div id="history-list">
+  {% for s in history %}
+  <div class="history-row" data-session-id="{{ s.id }}">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem 0;border-bottom:1px solid #eee;">
+      <div>
+        <strong>{{ s.concept_label }}</strong>
+        <p style="font-size:0.85rem;color:#666;margin-top:0.2rem;">
+          {% if s.gap_sentence and s.gap_sentence != "NONE" %}
+          Gap identified
+          {% else %}
+          Completed
+          {% endif %}
+          &middot; {{ s.created_at[:10] if s.created_at else "" }}
+        </p>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <span class="status-badge status-{{ 'closed' if s.gap_closed == True else 'open' if s.gap_closed == False else 'pending' }}" style="font-size:0.8rem;">
+          {% if s.gap_closed is none %}
+          Pending review
+          {% elif s.gap_closed %}
+          Closed
+          {% else %}
+          Open
+          {% endif %}
+        </span>
+        <a href="{{ url_for('result', session_id=s.id) }}" class="btn" style="padding:0.3rem 0.8rem;font-size:0.8rem;">View</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<script>
+const concepts = {{ concepts_json | safe }};
+const generateBtn = document.getElementById("generate-btn");
+const questionSection = document.getElementById("question-section");
+const questionBox = document.getElementById("opening-question");
+const hiddenConceptId = document.getElementById("selected-concept-id");
+const hiddenQuestion = document.getElementById("hidden-question");
+
+function selectConcept(el) {
+  document.querySelectorAll(".concept-card").forEach(c => c.classList.remove("selected"));
+  el.classList.add("selected");
+  hiddenConceptId.value = el.dataset.conceptId;
+  generateBtn.disabled = false;
+}
+
+generateBtn.addEventListener("click", function() {
+  const concept = concepts.find(c => c.id === hiddenConceptId.value);
+  if (!concept) return;
+
+  fetch("{{ url_for('generate_question') }}", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({concept_id: concept.id})
+  })
+  .then(r => r.json())
+  .then(data => {
+    questionBox.textContent = data.question;
+    hiddenQuestion.value = data.question;
+    questionSection.style.display = "block";
+  });
+});
+
+document.getElementById("refresh-btn")?.addEventListener("click", function() {
+  fetch("{{ url_for('api_sessions_status') }}")
+    .then(r => r.json())
+    .then(data => {
+      data.sessions.forEach(s => {
+        const row = document.querySelector(`.history-row[data-session-id="${s.id}"]`);
+        if (!row) return;
+        const badge = row.querySelector(".status-badge");
+        if (s.gap_closed === true) {
+          badge.className = "status-badge status-closed";
+          badge.textContent = "Closed";
+        } else if (s.gap_closed === false) {
+          badge.className = "status-badge status-open";
+          badge.textContent = "Open";
+        } else {
+          badge.className = "status-badge status-pending";
+          badge.textContent = "Pending review";
+        }
+      });
+    });
+});
+</script>
+{% endblock %}

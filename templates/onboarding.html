@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Welcome! One last thing.</h1>
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+  <form method="POST" action="{{ url_for('onboarding') }}">
+    <label for="domain">What domain do you primarily work in?</label>
+    <select id="domain" name="domain" required>
+      <option value="">-- Select your domain --</option>
+      <option value="Developer">Developer</option>
+      <option value="Marketing">Marketing</option>
+      <option value="Sales">Sales</option>
+      <option value="Cybersecurity">Cybersecurity</option>
+      <option value="Product">Product</option>
+      <option value="Design">Design</option>
+      <option value="Finance">Finance</option>
+      <option value="Founder">Founder</option>
+      <option value="Operations">Operations</option>
+      <option value="HR">HR</option>
+      <option value="Student">Student</option>
+      <option value="Creator">Creator</option>
+      <option value="Writer">Writer</option>
+      <option value="Researcher">Researcher</option>
+      <option value="Other">Other</option>
+    </select>
+    <div id="other-domain-group" style="display:none;">
+      <label for="domain_other">Specify your domain</label>
+      <input type="text" id="domain_other" name="domain_other" placeholder="e.g. Data Science">
+    </div>
+    <button type="submit">Continue</button>
+  </form>
+</div>
+
+<script>
+const select = document.getElementById("domain");
+const otherGroup = document.getElementById("other-domain-group");
+const otherInput = document.getElementById("domain_other");
+
+select.addEventListener("change", function() {
+  if (this.value === "Other") {
+    otherGroup.style.display = "block";
+    otherInput.required = true;
+    otherInput.focus();
+  } else {
+    otherGroup.style.display = "none";
+    otherInput.required = false;
+  }
+});
+</script>
+{% endblock %}

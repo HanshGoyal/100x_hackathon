@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>{{ concept_label }}</h1>
+
+  <div class="gap-box">
+    <strong>Gap identified:</strong>
+    <p style="margin-top:0.5rem;">{{ gap_sentence }}</p>
+  </div>
+
+  {% if missing_layer %}
+  <div style="background:#f5f0ff;border-left:4px solid #8e44ad;padding:1rem;margin-bottom:1.5rem;border-radius:4px;">
+    <strong>Missing layer:</strong>
+    <p style="margin-top:0.5rem;">{{ missing_layer }}</p>
+  </div>
+  {% endif %}
+
+  <div class="followup-box">
+    <strong>Follow-up question:</strong>
+    <p style="margin-top:0.5rem;">{{ follow_up_question }}</p>
+  </div>
+
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('submit_second', session_id=session_id) }}">
+    <label for="second_attempt">Go again. Address the missing layer directly.</label>
+    <textarea id="second_attempt" name="second_attempt" required></textarea>
+    <button type="submit">Submit Second Attempt</button>
+  </form>
+</div>
+{% endblock %}

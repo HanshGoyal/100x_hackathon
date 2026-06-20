@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Admin Review</h1>
+
+  <div class="summary-item">
+    <div class="label">Concept</div>
+    <p>{{ concept_label }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Opening Question</div>
+    <p>{{ opening_question }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">First Explanation</div>
+    <p>{{ first_explanation }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Gap Identified</div>
+    <p>{{ gap_sentence }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Missing Layer</div>
+    <p>{{ missing_layer }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Follow-up Question</div>
+    <p>{{ follow_up_question }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Second Attempt</div>
+    <p>{{ second_attempt }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">LLM Advisory</div>
+    <p>{{ llm_second_assessment }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Current Status</div>
+    {% if gap_closed is none %}
+    <p class="status-pending">Pending review</p>
+    {% elif gap_closed %}
+    <p class="status-closed">Gap closed</p>
+    {% else %}
+    <p class="status-open">Gap not closed</p>
+    {% endif %}
+  </div>
+
+  <form method="POST" action="{{ url_for('admin_review', session_id=session_id) }}">
+    <p style="margin-bottom:1rem;font-weight:600;">Your judgment:</p>
+    <div style="display:flex;gap:1rem;">
+      <button type="submit" name="gap_closed" value="true" class="btn" style="background:#27ae60;">Gap Closed</button>
+      <button type="submit" name="gap_closed" value="false" class="btn" style="background:#e74c3c;">Gap Not Closed</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

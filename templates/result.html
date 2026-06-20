@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Session Summary</h1>
+
+  <div class="summary-item">
+    <div class="label">Concept Tested</div>
+    <p>{{ concept_label }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Opening Question</div>
+    <p>{{ opening_question }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Your First Explanation</div>
+    <p>{{ first_explanation }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Gap Identified</div>
+    <p>{{ gap_sentence }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Missing Layer</div>
+    <p>{{ missing_layer }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Follow-up Question</div>
+    <p>{{ follow_up_question }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Your Second Attempt</div>
+    <p>{{ second_attempt }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">LLM Advisory Assessment</div>
+    <p>{{ llm_second_assessment }}</p>
+  </div>
+
+  <div class="summary-item">
+    <div class="label">Gap Closed Status</div>
+    {% if gap_closed is none %}
+    <p class="status-pending">Pending operator review</p>
+    {% elif gap_closed %}
+    <p class="status-closed">Gap closed</p>
+    {% else %}
+    <p class="status-open">Gap not yet closed</p>
+    {% endif %}
+  </div>
+
+  <div style="margin-top:1.5rem;">
+    <a href="{{ url_for('dashboard') }}" class="btn" style="text-decoration:none;display:inline-block;">Try Another Concept</a>
+  </div>
+</div>
+{% endblock %}

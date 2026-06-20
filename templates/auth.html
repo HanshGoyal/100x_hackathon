@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="landing">
+  <h1>Concept Check</h1>
+  <p>Test whether you truly understand a concept — or just sound like you do.</p>
+  <div class="btn-row">
+    <button class="btn" onclick="openModal('login')">Log In</button>
+    <button class="btn btn-outline" onclick="openModal('signup')">Sign Up</button>
+  </div>
+</div>
+
+<div id="login-modal" class="modal-overlay">
+  <div class="modal">
+    <h2>Log In</h2>
+    {% if login_error %}
+    <div class="error">{{ login_error }}</div>
+    {% endif %}
+    <form method="POST" action="{{ url_for('login') }}">
+      <label for="login-email">Email</label>
+      <input type="email" id="login-email" name="email" required>
+      <label for="login-password">Password</label>
+      <input type="password" id="login-password" name="password" required>
+      <button type="submit">Log In</button>
+    </form>
+    <div class="auth-links">
+      No account? <a href="#" onclick="switchModal('signup')">Sign up</a>
+    </div>
+  </div>
+</div>
+
+<div id="signup-modal" class="modal-overlay">
+  <div class="modal">
+    <h2>Sign Up</h2>
+    {% if signup_error %}
+    <div class="error">{{ signup_error }}</div>
+    {% endif %}
+    <form method="POST" action="{{ url_for('signup') }}">
+      <label for="signup-name">Name</label>
+      <input type="text" id="signup-name" name="name" required>
+      <label for="signup-email">Email</label>
+      <input type="email" id="signup-email" name="email" required>
+      <label for="signup-password">Password</label>
+      <input type="password" id="signup-password" name="password" required>
+      <button type="submit">Sign Up</button>
+    </form>
+    <div class="auth-links">
+      Already have an account? <a href="#" onclick="switchModal('login')">Log in</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function openModal(type) {
+  document.getElementById(type + '-modal').classList.add('active');
+}
+
+function closeModal(type) {
+  document.getElementById(type + '-modal').classList.remove('active');
+}
+
+function switchModal(type) {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+  openModal(type);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('active');
+    }
+  });
+});
+
+{% if login_error %}
+openModal('login');
+{% endif %}
+{% if signup_error %}
+openModal('signup');
+{% endif %}
+</script>
+{% endblock %}
