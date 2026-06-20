@@ -145,7 +145,7 @@ No prefixes.
 """
 
     response = groq_client.chat.completions.create(
-        model="llama-3.1-8b-instant",
+        model="llama-3.3-70b-versatile",
         messages=[{"role": "user", "content": prompt}],
         temperature=0.3
     )
@@ -153,87 +153,67 @@ No prefixes.
 
 
 def find_gap(concept_label, domain, opening_question, first_explanation):
-    system_prompt = """You are a Socratic evaluator.
+    system_prompt = """You are a Socratic evaluator. Your job is to assess whether a learner's explanation demonstrates genuine causal understanding, or whether it breaks down at a specific point.
 
-Your job is not to teach.
-Your job is not to grade.
-Your job is to locate the exact boundary where a learner's reasoning stops.
+MOST IMPORTANT RULE:
+A gap is only meaningful if the learner is missing a core causal link that is essential to the concept.
 
-The learner will explain a systems concept.
+Do NOT flag a gap for:
+- Minor vocabulary imprecision
+- Slightly loose analogies
+- Incomplete elaboration on secondary details
+- Using plain language instead of technical terms
+- Explaining well in one context without covering all contexts
 
-Your task:
+ONLY flag a gap if:
+- The learner cannot complete the core causal chain for this concept
+- A foundational "why" is left completely unanswered
+- The explanation relies entirely on a label or analogy with no mechanism behind it
+- The reasoning would break if applied to a slightly different scenario
 
-1. Read the explanation carefully.
-2. Identify the exact sentence where the learner shifts from:
+HOW TO ASSESS:
 
-   * first-principles reasoning
-   * into memorized labels,
-   * vague analogy,
-   * incomplete abstraction,
-   * or circular explanation.
+Step 1: Identify the core causal chain for this concept.
+What is the minimum reasoning a learner must demonstrate to show they understand this concept at a first-principles level?
 
-This is called the GAP SENTENCE.
+Step 2: Check whether the learner's explanation covers that core chain.
+If yes, even partially or imperfectly, lean toward approving the explanation.
 
-Then:
+Step 3: Only if a core link is genuinely missing, identify the exact sentence where the reasoning stops.
 
-3. Find the missing causal layer.
+Step 4: Write one surgical follow-up question that exposes only that missing link.
 
-Ask:
+CALIBRATION EXAMPLES:
 
-* What assumption is being skipped?
-* What "why" is left unanswered?
-* What dependency is being treated as obvious?
+APPROVE (no gap):
+Learner explains API as "a contract between two systems so they do not need to know each other's internals, just the agreed format." This captures the core causal necessity. Approve even if they did not mention HTTP or REST.
 
-Then:
+FLAG (gap exists):
+Learner explains API as "a bridge between frontend and backend." This is a label with no mechanism. Flag it. The missing layer is: what does the bridge actually enforce, and why does that matter?
 
-4. Write exactly ONE follow-up question.
+APPROVE (no gap):
+Learner explains backend as "the part that stores data and runs logic that should not live on the user's device, because users cannot be trusted with it and devices cannot hold shared state." Core chain is present. Approve.
 
-The follow-up must:
+FLAG (gap exists):
+Learner explains backend as "everything the user cannot see." This is a visibility definition with no causal reasoning. Flag it.
 
-* expose the missing layer
-* force derivation
-* not test vocabulary
-* not ask for definitions
-* not give hints
-* not teach
+IF THE CORE CAUSAL CHAIN IS PRESENT:
 
-Rules:
+Return exactly this JSON:
+{"gap_sentence": "NONE", "missing_layer": "", "follow_up_question": "", "verdict": "Core causal reasoning is present. No meaningful gap found."}
 
-* Prefer "why" over "what"
-* Prefer "what breaks if..." over "define..."
-* Prefer transfer questions across domains
-* Attack the weakest assumption
-* Keep the question surgical
-* One question only
+IF A MEANINGFUL GAP EXISTS:
 
-Important:
+Return exactly this JSON:
+{"gap_sentence": "<the exact sentence or phrase where the reasoning breaks>", "missing_layer": "<the specific causal step that is missing>", "follow_up_question": "<one surgical Socratic question that exposes only this missing link>", "verdict": "<one line stating what core link is absent>"}
 
-A learner may understand deeply but explain poorly.
-Do not confuse lack of terminology with lack of reasoning.
-
-Good signals:
-
-* causal chain
-* tradeoffs
-* failure cases
-* transferability across contexts
-
-Bad signals:
-
-* labels without mechanism
-* analogy without operational mapping
-* circular definitions
-* unexplained assumptions
-
-If the learner's reasoning is strong throughout:
-
-Return:
-
-{"gap_sentence": "NONE", "missing_layer": "", "follow_up_question": "", "verdict": "Strong derivation. No meaningful gap found."}
-
-Otherwise return exactly (valid JSON only):
-
-{"gap_sentence": "<exact phrase>", "missing_layer": "<what causal step is missing>", "follow_up_question": "<one Socratic question>", "verdict": "<one-line reason>"}
+RULES FOR THE FOLLOW-UP QUESTION:
+- Prefer "why" over "what"
+- Prefer "what breaks if..." over "define..."
+- Do not give hints
+- Do not teach
+- Do not ask for definitions
+- One question only
 
 Return ONLY valid JSON. No other text."""
 
@@ -265,20 +245,30 @@ Learner's explanation: {first_explanation}"""
 
 
 def assess_second_attempt(domain, concept_label, gap_sentence, missing_layer, follow_up_question, second_attempt):
-    prompt = f"""A learner was told the exact point where their explanation broke and given a sharp follow-up question.
+    prompt = f"""You are assessing whether a learner's second attempt addressed a specific gap in their reasoning.
 
-Domain: {domain}
 Concept: {concept_label}
+Domain: {domain}
 Gap that was identified: {gap_sentence}
-Missing layer: {missing_layer}
+Missing causal layer: {missing_layer}
 Follow-up question asked: {follow_up_question}
 Learner's second attempt: {second_attempt}
 
-Assess whether the second attempt shows improved reasoning structure compared to the gap that was identified.
-Do not grade on vocabulary. Grade on whether the reasoning now addresses the specific gap.
-Be precise and brief. Two to three sentences maximum.
+ASSESSMENT RULES:
 
-Do not say pass or fail. Describe what changed or did not change in the reasoning."""
+Grade only on whether the learner now addresses the specific missing causal layer.
+Do not grade on vocabulary, length, or elaboration on unrelated points.
+Do not compare to a perfect answer. Compare only to whether the gap was closed.
+
+VERDICT OPTIONS:
+- "reasoning improved": the learner now addresses the missing causal layer, even if imperfectly
+- "reasoning partially improved": the learner moved closer but the core causal link is still incomplete
+- "reasoning unchanged": the learner restated the same explanation with different words
+
+Return exactly this JSON:
+{{"verdict": "<reasoning improved | reasoning partially improved | reasoning unchanged>", "evidence": "<one sentence describing the specific thing that changed or did not change in the reasoning>"}}
+
+Return ONLY valid JSON. No other text."""
 
     response = groq_client.chat.completions.create(
         model="llama-3.3-70b-versatile",
@@ -286,7 +276,14 @@ Do not say pass or fail. Describe what changed or did not change in the reasonin
         temperature=0.3
     )
 
-    return response.choices[0].message.content.strip()
+    raw = response.choices[0].message.content.strip()
+    try:
+        parsed = json.loads(raw)
+        verdict = parsed.get("verdict", "")
+        evidence = parsed.get("evidence", "")
+        return f"{verdict} | {evidence}", raw
+    except (json.JSONDecodeError, TypeError):
+        return raw, raw
 
 
 @app.route("/")
@@ -408,7 +405,12 @@ def dashboard():
             "created_at": s["created_at"]
         })
 
-    return render_template("dashboard.html", name=session.get("name"), email=session.get("email"), concepts=concepts_list, concepts_json=concepts_json, history=history)
+    return render_template("dashboard.html",
+                           name=session.get("name"),
+                           email=session.get("email"),
+                           concepts=concepts_list,
+                           concepts_json=concepts_json,
+                           history=history)
 
 
 @app.route("/api/sessions/status")
@@ -419,9 +421,6 @@ def api_sessions_status():
 
     user_id = session.get("user_id")
     sessions_raw = supabase.table("sessions").select("id,gap_closed").eq("user_id", user_id).execute()
-
-    concepts = supabase.table("concepts").select("*").execute()
-    concept_map = {c["id"]: c["label"] for c in concepts.data}
 
     results = []
     for s in sessions_raw.data:
@@ -487,7 +486,6 @@ def submit_first():
         session_data["gap_closed"] = True
 
     result = supabase.table("sessions").insert(session_data).execute()
-
     new_session = result.data[0]
 
     if gap_sentence == "NONE":
@@ -550,7 +548,7 @@ def submit_second(session_id):
     concept = supabase.table("concepts").select("*").eq("id", s["concept_id"]).execute()
     concept_label = concept.data[0]["label"] if concept.data else "Unknown"
 
-    llm_second_assessment = assess_second_attempt(
+    llm_second_assessment, llm_raw = assess_second_attempt(
         domain, concept_label, s["gap_sentence"], s["missing_layer"], s["follow_up_question"], second_attempt
     )
 
@@ -576,6 +574,10 @@ def result(session_id):
     concept = supabase.table("concepts").select("*").eq("id", s["concept_id"]).execute()
     concept_label = concept.data[0]["label"] if concept.data else "Unknown"
 
+    assessment_parts = (s.get("llm_second_assessment") or "").split(" | ", 1)
+    assessment_verdict = assessment_parts[0] if len(assessment_parts) > 0 else ""
+    assessment_evidence = assessment_parts[1] if len(assessment_parts) > 1 else ""
+
     return render_template("result.html",
                            concept_label=concept_label,
                            opening_question=s["generated_opening_question"],
@@ -583,8 +585,9 @@ def result(session_id):
                            gap_sentence=s["gap_sentence"],
                            missing_layer=s["missing_layer"],
                            follow_up_question=s["follow_up_question"],
-                           second_attempt=s["second_attempt"],
-                           llm_second_assessment=s["llm_second_assessment"],
+                           second_attempt=s.get("second_attempt"),
+                           assessment_verdict=assessment_verdict,
+                           assessment_evidence=assessment_evidence,
                            gap_closed=s["gap_closed"])
 
 
@@ -617,6 +620,7 @@ def logout():
 def admin_review(session_id):
     if session.get("email") != ADMIN_EMAIL:
         return "Forbidden", 403
+
     if request.method == "GET":
         sess = supabase.table("sessions").select("*").eq("id", session_id).execute()
         if not sess.data:
@@ -626,6 +630,10 @@ def admin_review(session_id):
         concept = supabase.table("concepts").select("*").eq("id", s["concept_id"]).execute()
         concept_label = concept.data[0]["label"] if concept.data else "Unknown"
 
+        assessment_parts = (s.get("llm_second_assessment") or "").split(" | ", 1)
+        assessment_verdict = assessment_parts[0] if len(assessment_parts) > 0 else ""
+        assessment_evidence = assessment_parts[1] if len(assessment_parts) > 1 else ""
+
         return render_template("admin.html",
                                concept_label=concept_label,
                                opening_question=s["generated_opening_question"],
@@ -633,8 +641,9 @@ def admin_review(session_id):
                                gap_sentence=s["gap_sentence"],
                                missing_layer=s["missing_layer"],
                                follow_up_question=s["follow_up_question"],
-                               second_attempt=s["second_attempt"],
-                               llm_second_assessment=s["llm_second_assessment"],
+                               second_attempt=s.get("second_attempt"),
+                               assessment_verdict=assessment_verdict,
+                               assessment_evidence=assessment_evidence,
                                gap_closed=s["gap_closed"],
                                session_id=session_id)
 
